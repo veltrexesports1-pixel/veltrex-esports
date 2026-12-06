@@ -15,7 +15,7 @@ try {
     if ($status === 'active' || $status === 'inactive') { $where .= " AND p.status = ?"; $params[] = $status; }
     if ($game !== '') { $where .= " AND game = ?"; $params[] = $game; }
     if ($q !== '') { $where .= " AND (nickname LIKE ? OR real_name LIKE ? OR country LIKE ?)"; $like='%'.$q.'%'; array_push($params,$like,$like,$like); }
-    $sql = "SELECT p.*, t.name AS team_name, t.slug AS team_slug FROM players p LEFT JOIN teams t ON t.id=p.team_id WHERE {$where} ORDER BY p.nickname";
+    $sql = "SELECT p.*, t.name AS team_name, t.slug AS team_slug FROM players p LEFT JOIN teams t ON t.id=p.team_id WHERE {$where} ORDER BY p.sort_order, p.nickname";
     $players = VeltrexDatabase::fetchAll($sql, $params);
 } catch (Throwable $e) { $games=[]; $players=[]; }
 
