@@ -10,7 +10,7 @@ $q=trim((string)($_GET['q'] ?? ''));
 $page=max(1,(int)($_GET['page'] ?? 1)); $per=9;
 
 try {
-    $where="status='published'";$params=[];
+    $where="status='published' AND (scheduled_at IS NULL OR scheduled_at <= NOW())";$params=[];
     if($category!==''){$where.=' AND category=?';$params[]=$category;}
     if($q!==''){$where.=' AND (title LIKE ? OR excerpt LIKE ? OR body LIKE ?)';$like='%'.$q.'%';array_push($params,$like,$like,$like);}
     $total=VeltrexDatabase::count("SELECT COUNT(*) FROM news WHERE {$where}",$params);

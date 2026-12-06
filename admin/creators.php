@@ -41,5 +41,6 @@ admin_crud([
         ['name'=>'social_twitter','label'=>'X / Twitter','type'=>'url','nullable'=>true],
         ['name'=>'social_discord','label'=>'Discord','type'=>'url','nullable'=>true],
         ['name'=>'status','label'=>'Active / inactive','type'=>'select','options'=>['active'=>'Active','inactive'=>'Inactive'],'default'=>'active','required'=>true],
+        ['name'=>'publish_state','label'=>'Publishing','type'=>'select','options'=>['published'=>'Published','draft'=>'Draft','archived'=>'Archived'],'default'=>'published','required'=>true],
     ],
 ]);

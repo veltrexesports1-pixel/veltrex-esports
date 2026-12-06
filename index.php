@@ -17,16 +17,16 @@ function safe_count(string $sql, array $params = []): int {
     try { return VeltrexDatabase::count($sql, $params); } catch (Throwable $e) { return 0; }
 }
 
-$featuredTeams = safe_all("SELECT * FROM teams WHERE is_active = 1 ORDER BY sort_order, name LIMIT 7");
-$featuredCreators = safe_all("SELECT * FROM creators WHERE status = 'active' ORDER BY id DESC LIMIT 8");
+$featuredTeams = safe_all("SELECT * FROM teams WHERE is_active = 1 AND publish_state='published' ORDER BY sort_order, name LIMIT 7");
+$featuredCreators = safe_all("SELECT * FROM creators WHERE status = 'active' AND publish_state='published' ORDER BY id DESC LIMIT 8");
 $latestNews = safe_all("SELECT * FROM news WHERE status = 'published' ORDER BY COALESCE(published_at, created_at) DESC LIMIT 3");
 $upcomingTournaments = safe_all("SELECT * FROM tournaments WHERE status IN ('upcoming','ongoing') ORDER BY COALESCE(start_date, created_at) ASC LIMIT 3");
 $partners = safe_all("SELECT * FROM partners WHERE status = 'active' ORDER BY sort_order, name LIMIT 24");
 
 // ---- Organization statistics (admin-managed; computed fallbacks, no invented numbers) ----
-$totalPlayers    = safe_count("SELECT COUNT(*) FROM players WHERE status = 'active'");
-$totalCreators   = safe_count("SELECT COUNT(*) FROM creators WHERE status = 'active'");
-$totalStaff      = safe_count("SELECT COUNT(*) FROM staff WHERE status = 'active'");
+$totalPlayers    = safe_count("SELECT COUNT(*) FROM players WHERE status = 'active' AND publish_state='published'");
+$totalCreators   = safe_count("SELECT COUNT(*) FROM creators WHERE status = 'active' AND publish_state='published'");
+$totalStaff      = safe_count("SELECT COUNT(*) FROM staff WHERE status = 'active' AND publish_state='published'");
 $totalAchieve    = safe_count("SELECT COUNT(*) FROM achievements");
 $community       = (int) (setting('community_members', '0') ?? '0');
 

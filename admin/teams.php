@@ -44,6 +44,8 @@ admin_crud([
         ['name'=>'social_facebook','label'=>'Facebook URL','type'=>'url','nullable'=>true],
         ['name'=>'social_kick','label'=>'Kick URL','type'=>'url','nullable'=>true],
         ['name'=>'is_active','label'=>'Active','type'=>'checkbox','default'=>1],
+        ['name'=>'publish_state','label'=>'Publishing','type'=>'select','options'=>['published'=>'Published','draft'=>'Draft','archived'=>'Archived'],'default'=>'published','required'=>true],
+        ['name'=>'is_featured','label'=>'Featured team','type'=>'checkbox'],
         ['name'=>'sort_order','label'=>'Sort order','type'=>'number','default'=>0],
     ],
 ]);

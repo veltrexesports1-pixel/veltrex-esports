@@ -18,6 +18,8 @@ $totalStaff   = acount('SELECT COUNT(*) FROM staff');
 $newApps      = acount("SELECT COUNT(*) FROM creator_applications WHERE status='new'") + acount("SELECT COUNT(*) FROM staff_applications WHERE status='new' AND archived=0");
 $pendingApps  = acount("SELECT COUNT(*) FROM creator_applications WHERE status IN ('new','reviewing','shortlisted','more_info')") + acount("SELECT COUNT(*) FROM staff_applications WHERE status IN ('new','reviewing','shortlisted','interview') AND archived=0");
 $storeOrders  = acount('SELECT COUNT(*) FROM orders');
+$totalProducts= acount('SELECT COUNT(*) FROM products');
+$totalApps    = acount('SELECT COUNT(*) FROM creator_applications') + acount('SELECT COUNT(*) FROM staff_applications');
 $revenue      = ascalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE status NOT IN ('Cancelled')");
 $monthRevenue = ascalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE status NOT IN ('Cancelled') AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
 $newContact   = acount("SELECT COUNT(*) FROM contact_messages WHERE is_read=0");
@@ -43,6 +45,8 @@ require __DIR__.'/includes/header.php';
     <div class="admin-stat"><span class="ico">📨</span><div class="num"><?= $newApps ?></div><div class="lbl">New applications</div></div>
     <div class="admin-stat"><span class="ico">🕒</span><div class="num"><?= $pendingApps ?></div><div class="lbl">Pending applications</div></div>
     <div class="admin-stat"><span class="ico">📦</span><div class="num"><?= $storeOrders ?></div><div class="lbl">Store orders</div></div>
+    <div class="admin-stat"><span class="ico">🛍</span><div class="num"><?= $totalProducts ?></div><div class="lbl">Total products</div></div>
+    <div class="admin-stat"><span class="ico">🗂</span><div class="num"><?= $totalApps ?></div><div class="lbl">Total applications</div></div>
     <div class="admin-stat"><span class="ico">💰</span><div class="num"><?= e(format_money($revenue)) ?></div><div class="lbl">Revenue (excl. cancelled)</div></div>
     <div class="admin-stat"><span class="ico">📈</span><div class="num"><?= e(format_money($monthRevenue)) ?></div><div class="lbl">Revenue (30 days)</div></div>
     <div class="admin-stat"><span class="ico">✉</span><div class="num"><?= $newContact ?></div><div class="lbl">Unread messages</div></div>

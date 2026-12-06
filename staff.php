@@ -7,7 +7,7 @@ require_once __DIR__ . '/includes/database.php';
 $base = vtx_base_path();
 $role = trim((string)($_GET['role'] ?? ''));
 try {
-    $where="status='active'"; $params=[];
+    $where="status='active' AND publish_state='published'"; $params=[];
     if ($role!=='') { $where.=' AND role = ?'; $params[]=$role; }
     $staff = VeltrexDatabase::fetchAll("SELECT s.*, t.name AS team_name FROM staff s LEFT JOIN teams t ON t.id=s.team_id WHERE {$where} ORDER BY s.sort_order, s.name", $params);
     $roles = VeltrexDatabase::fetchAll("SELECT DISTINCT role FROM staff WHERE status='active' ORDER BY role");

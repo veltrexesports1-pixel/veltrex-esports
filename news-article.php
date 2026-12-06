@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/database.php';
 
 $base=vtx_base_path();$slug=trim((string)($_GET['slug'] ?? ''));
-try{$n=VeltrexDatabase::fetch("SELECT * FROM news WHERE slug=? AND status='published' LIMIT 1",[$slug]);}catch(Throwable $e){$n=null;}
+try{$n=VeltrexDatabase::fetch("SELECT * FROM news WHERE slug=? AND status='published' AND (scheduled_at IS NULL OR scheduled_at <= NOW()) LIMIT 1",[$slug]);}catch(Throwable $e){$n=null;}
 if(!$n){http_response_code(404);require __DIR__.'/404.php';exit;}
 
 $page_title=$n['meta_title'] ?: $n['title'];

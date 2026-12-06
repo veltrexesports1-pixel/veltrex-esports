@@ -96,6 +96,7 @@ $statuses=['new'=>'New Application','reviewing'=>'Under Review','shortlisted'=>'
                 <div class="field"><label>Internal note</label><textarea name="note" rows="2" required></textarea></div>
                 <button class="btn btn-ghost btn-sm" type="submit">Add note</button></form>
             <form method="post" action="<?= e($base) ?>/actions/update-application.php"><?= csrf_field() ?><input type="hidden" name="type" value="staff"><input type="hidden" name="id" value="<?= (int)$view['id'] ?>"><input type="hidden" name="_action" value="archive"><button class="btn btn-danger btn-sm" type="submit" data-confirm="Archive this application?">Archive</button></form>
+            <form method="post" action="<?= e($base) ?>/actions/update-application.php" style="display:inline" onsubmit="return confirm('Permanently delete this application? This cannot be undone.')"><?= csrf_field() ?><input type="hidden" name="type" value="staff"><input type="hidden" name="id" value="<?= (int)$view['id'] ?>"><input type="hidden" name="_action" value="delete"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
             <h4 class="mt-4">Internal notes</h4><div class="notes-list"><?php if(!$notes): ?><p class="muted" style="font-size:13px">No notes.</p><?php endif; ?><?php foreach($notes as $n): ?><div class="note-item"><?= nl2br(e($n['note'])) ?><div class="meta"><?= e($n['admin_name'] ?? 'admin') ?> · <?= e(human_date($n['created_at'],'M j, Y H:i')) ?></div></div><?php endforeach; ?></div>
         </div>
     </div>

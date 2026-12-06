@@ -13,7 +13,7 @@ $games=array_column(VeltrexDatabase::fetchAll("SELECT DISTINCT game FROM players
 
 admin_crud([
     'table'=>'players','title'=>'Players','nav'=>'players','perm'=>'players','slug_field'=>'slug','slug_from'=>'nickname',
-    'upload_dir'=>'uploads/players','default_sort'=>'nickname',
+    'upload_dir'=>'uploads/players','default_sort'=>'sort_order',
     'search_fields'=>['nickname','real_name','game','country','role'],
     'list_columns'=>[
         ['key'=>'photo','label'=>'','type'=>'image'],
@@ -45,9 +45,13 @@ admin_crud([
         ['name'=>'social_twitter','label'=>'X / Twitter','type'=>'url','nullable'=>true],
         ['name'=>'social_tiktok','label'=>'TikTok','type'=>'url','nullable'=>true],
         ['name'=>'social_youtube','label'=>'YouTube','type'=>'url','nullable'=>true],
+        ['name'=>'social_twitch','label'=>'Twitch','type'=>'url','nullable'=>true],
         ['name'=>'social_kick','label'=>'Kick','type'=>'url','nullable'=>true],
         ['name'=>'social_discord','label'=>'Discord','type'=>'url','nullable'=>true],
         ['name'=>'status','label'=>'Active / inactive','type'=>'select','options'=>['active'=>'Active','inactive'=>'Inactive'],'default'=>'active','required'=>true],
+        ['name'=>'publish_state','label'=>'Publishing','type'=>'select','options'=>['published'=>'Published','draft'=>'Draft','archived'=>'Archived'],'default'=>'published','required'=>true],
+        ['name'=>'is_featured','label'=>'Featured player','type'=>'checkbox'],
+        ['name'=>'sort_order','label'=>'Order','type'=>'number','default'=>0],
         ['name'=>'joined_at','label'=>'Joined date','type'=>'date','nullable'=>true],
     ],
 ]);

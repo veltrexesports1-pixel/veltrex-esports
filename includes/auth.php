@@ -265,6 +265,15 @@ function admin_audit(?int $adminId, string $action, ?string $entity, ?int $entit
             [$adminId, $action, $entity, $entityId, $detail, vtx_client_ip()]
         );
     } catch (Throwable $e) { /* table may not exist */ }
+    // mirror into activity_logs (CMS activity feed)
+    try {
+        $actor = null;
+        if ($adminId) { $actor = VeltrexDatabase::scalar('SELECT email FROM admins WHERE id = ?', [$adminId]); }
+        VeltrexDatabase::insert(
+            'INSERT INTO activity_logs (admin_id, actor, action, entity, entity_id, detail, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())',
+            [$adminId, $actor, $action, $entity, $entityId, $detail, vtx_client_ip()]
+        );
+    } catch (Throwable $e) { /* table may not exist */ }
 }
 
 // ---------------------------------------------------------------------

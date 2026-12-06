@@ -104,11 +104,14 @@ CREATE TABLE IF NOT EXISTS teams (
     social_facebook   VARCHAR(500) NULL,
     social_kick       VARCHAR(500) NULL,
     is_active         TINYINT(1) NOT NULL DEFAULT 1,
+    publish_state     ENUM('draft','published','archived') NOT NULL DEFAULT 'published',
+    is_featured       TINYINT(1) NOT NULL DEFAULT 0,
     sort_order        INT NOT NULL DEFAULT 0,
     created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     KEY idx_team_game (game),
-    KEY idx_team_active (is_active, sort_order)
+    KEY idx_team_active (is_active, sort_order),
+    KEY idx_team_publish (publish_state, is_active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS players (
@@ -128,8 +131,12 @@ CREATE TABLE IF NOT EXISTS players (
     social_tiktok    VARCHAR(500) NULL,
     social_youtube   VARCHAR(500) NULL,
     social_kick      VARCHAR(500) NULL,
+    social_twitch     VARCHAR(500) NULL,
     social_discord   VARCHAR(500) NULL,
     status        ENUM('active','inactive') NOT NULL DEFAULT 'active',
+    publish_state ENUM('draft','published','archived') NOT NULL DEFAULT 'published',
+    is_featured   TINYINT(1) NOT NULL DEFAULT 0,
+    sort_order    INT NOT NULL DEFAULT 0,
     joined_at     DATE NULL,
     created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -163,9 +170,11 @@ CREATE TABLE IF NOT EXISTS creators (
     platform_kick    VARCHAR(500) NULL,
     platform_instagram VARCHAR(500) NULL,
     status         ENUM('active','inactive') NOT NULL DEFAULT 'active',
+    publish_state  ENUM('draft','published','archived') NOT NULL DEFAULT 'published',
     created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    KEY idx_creator_status (status)
+    KEY idx_creator_status (status),
+    KEY idx_creator_publish (publish_state, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS creator_applications (
@@ -189,6 +198,7 @@ CREATE TABLE IF NOT EXISTS creator_applications (
     portfolio       VARCHAR(500) NULL,       -- uploaded file
     portfolio_url   VARCHAR(500) NULL,
     terms_accepted  TINYINT(1) NOT NULL DEFAULT 0,
+    category        VARCHAR(80) NOT NULL DEFAULT 'Content Creators',
     status          ENUM('new','reviewing','shortlisted','accepted','rejected','more_info','archived') NOT NULL DEFAULT 'new',
     internal_notes  TEXT NULL,
     assigned_to     INT UNSIGNED NULL,
@@ -217,6 +227,7 @@ CREATE TABLE IF NOT EXISTS staff (
     social_discord   VARCHAR(500) NULL,
     team_id       INT UNSIGNED NULL,
     status        ENUM('active','inactive') NOT NULL DEFAULT 'active',
+    publish_state ENUM('draft','published','archived') NOT NULL DEFAULT 'published',
     sort_order    INT NOT NULL DEFAULT 0,
     created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -262,6 +273,7 @@ CREATE TABLE IF NOT EXISTS staff_applications (
     portfolio_file    VARCHAR(500) NULL,     -- uploaded portfolio (private)
     privacy_accepted  TINYINT(1) NOT NULL DEFAULT 0,
     -- management
+    category          VARCHAR(80) NOT NULL DEFAULT 'Staff',
     status            ENUM('new','reviewing','shortlisted','interview','accepted','rejected','archived') NOT NULL DEFAULT 'new',
     internal_notes    TEXT NULL,
     assigned_to       INT UNSIGNED NULL,
@@ -304,6 +316,7 @@ CREATE TABLE IF NOT EXISTS news (
     is_featured   TINYINT(1) NOT NULL DEFAULT 0,
     status        ENUM('draft','published') NOT NULL DEFAULT 'draft',
     published_at  TIMESTAMP NULL DEFAULT NULL,
+    scheduled_at  TIMESTAMP NULL DEFAULT NULL,
     meta_title    VARCHAR(250) NULL,
     meta_description VARCHAR(500) NULL,
     created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -603,6 +616,34 @@ CREATE TABLE IF NOT EXISTS rate_limits (
     window_start BIGINT NOT NULL,
     KEY idx_rate_bucket (bucket),
     KEY idx_rate_window (window_start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- CMS extensions: activity logs + editable email templates (non-secret)
+CREATE TABLE IF NOT EXISTS activity_logs (
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    admin_id   INT UNSIGNED NULL,
+    actor      VARCHAR(190) NULL,
+    action     VARCHAR(100) NOT NULL,
+    entity     VARCHAR(100) NULL,
+    entity_id  BIGINT UNSIGNED NULL,
+    detail     TEXT NULL,
+    ip         VARCHAR(45) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_activity_admin (admin_id, created_at),
+    KEY idx_activity_entity (entity, entity_id),
+    KEY idx_activity_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS email_templates (
+    id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `key`      VARCHAR(100) NOT NULL UNIQUE,
+    name       VARCHAR(200) NOT NULL,
+    subject    VARCHAR(500) NOT NULL,
+    body_html  LONGTEXT NOT NULL,
+    body_text  LONGTEXT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

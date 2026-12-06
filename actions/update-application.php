@@ -10,6 +10,7 @@ require_once dirname(__DIR__) . '/includes/database.php';
 require_once dirname(__DIR__) . '/includes/auth.php';
 require_once dirname(__DIR__) . '/includes/csrf.php';
 require_once dirname(__DIR__) . '/includes/notifications.php';
+require_once dirname(__DIR__) . '/includes/uploads.php';
 
 admin_require('applications.update');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { redirect(vtx_base_path() . '/admin/'); }
@@ -91,6 +92,21 @@ switch ($action) {
         VeltrexDatabase::query("UPDATE `{$table}` SET status='archived'" . ($type==='staff' ? ", archived=1" : '') . ", updated_at=NOW() WHERE id = ?", [$id]);
         admin_audit(admin_id(), 'application.archive', $table, $id, null);
         flash('success','Application archived.');
+        break;
+
+    case 'delete':
+        admin_require('applications.delete');
+        try {
+            VeltrexDatabase::query('DELETE FROM application_notes WHERE application_type = ? AND application_id = ?', [$type, $id]);
+            // remove uploaded application documents
+            foreach (['cv_file','portfolio_file','portfolio','profile_picture'] as $col) {
+                if (isset($app[$col]) && is_string($app[$col]) && $app[$col] !== '') { vtx_delete_upload($app[$col]); }
+            }
+            VeltrexDatabase::query("DELETE FROM `{$table}` WHERE id = ?", [$id]);
+            admin_audit(admin_id(), 'application.delete', $table, $id, null);
+            flash('success','Application deleted.');
+        } catch (Throwable $e) { flash('error','Could not delete application.'); }
+        redirect($backUrl);
         break;
 
     case 'send_email':

@@ -17,7 +17,7 @@ $roster = [];
 $teamNews = [];
 $teamTournaments = [];
 try {
-    $roster = VeltrexDatabase::fetchAll("SELECT * FROM players WHERE team_id = ? AND status='active' ORDER BY role, nickname", [$team['id']]);
+    $roster = VeltrexDatabase::fetchAll("SELECT * FROM players WHERE team_id = ? AND status='active' AND publish_state='published' ORDER BY sort_order, role, nickname", [$team['id']]);
     $teamTournaments = VeltrexDatabase::fetchAll("SELECT * FROM tournaments WHERE team_id = ? ORDER BY COALESCE(start_date, created_at) DESC LIMIT 6", [$team['id']]);
 } catch (Throwable $e) {}
 

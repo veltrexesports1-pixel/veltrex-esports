@@ -19,7 +19,11 @@ INSERT INTO admin_roles (name, slug, description, is_system) VALUES
     ('Editor',      'editor',      'Content: news, teams, players, gallery, achievements.', 1),
     ('Recruiter',   'recruiter',   'Recruitment: applications, staff, creators.', 1),
     ('Store Manager','store_manager','Store: products, categories, orders, customers.', 1),
-    ('Moderator',   'moderator',   'Read-only view + contact messages.', 1)
+    ('Moderator',   'moderator',   'Read-only view + contact messages.', 1),
+    ('Administrator','administrator','Day-to-day administration.', 1),
+    ('Recruitment Manager','recruitment_manager','Recruitment & applications.', 1),
+    ('Team Manager','team_manager','Teams, roster, players, staff.', 1),
+    ('Content Manager','content_manager','News, creators, gallery, partners, homepage.', 1)
 ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description);
 
 -- Permissions: super_admin gets '*'; others get explicit grants.
@@ -65,6 +69,15 @@ JOIN (
     SELECT 'dashboard.view' permission UNION ALL SELECT 'applications.view' UNION ALL SELECT 'orders.view'
     UNION ALL SELECT 'teams.view' UNION ALL SELECT 'news.view' UNION ALL SELECT 'staff.view'
 ) p WHERE r.slug = 'moderator';
+
+
+INSERT IGNORE INTO admin_permissions (role_id, permission) SELECT id, '*' FROM admin_roles WHERE slug IN ('administrator','super_admin');
+INSERT IGNORE INTO admin_permissions (role_id, permission)
+SELECT r.id, p.permission FROM admin_roles r JOIN (SELECT 'dashboard.view' permission UNION ALL SELECT 'applications.*' UNION ALL SELECT 'recruitment.*' UNION ALL SELECT 'staff.*' UNION ALL SELECT 'creators.view' UNION ALL SELECT 'emails.view') p WHERE r.slug='recruitment_manager';
+INSERT IGNORE INTO admin_permissions (role_id, permission)
+SELECT r.id, p.permission FROM admin_roles r JOIN (SELECT 'dashboard.view' permission UNION ALL SELECT 'teams.*' UNION ALL SELECT 'players.*' UNION ALL SELECT 'staff.*') p WHERE r.slug='team_manager';
+INSERT IGNORE INTO admin_permissions (role_id, permission)
+SELECT r.id, p.permission FROM admin_roles r JOIN (SELECT 'dashboard.view' permission UNION ALL SELECT 'news.*' UNION ALL SELECT 'creators.*' UNION ALL SELECT 'gallery.*' UNION ALL SELECT 'partners.*' UNION ALL SELECT 'tournaments.*' UNION ALL SELECT 'achievements.*' UNION ALL SELECT 'settings.view') p WHERE r.slug='content_manager';
 
 -- ---------------------------------------------------------------------
 -- Teams — VeltRex-owned shells for competitive games (editable).

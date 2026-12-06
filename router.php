@@ -18,6 +18,12 @@ if (preg_match('#^/uploads/.*\.(php|phtml|phar|phps)$#i', $path)) { http_respons
 $file = $root . $path;
 if ($path !== '/' && is_file($file)) { return false; }
 
+// Directory -> its index.php (matches Apache DirectoryIndex)
+if ($path !== '/' && is_dir($file)) {
+    $dirIndex = rtrim($file, '/') . '/index.php';
+    if (is_file($dirIndex)) { require $dirIndex; return true; }
+}
+
 // SEO-friendly rewrites
 if (preg_match('#^/team/([a-zA-Z0-9\-]+)/?$#', $path, $m)) { $_GET['slug']=$m[1]; $_REQUEST['slug']=$m[1]; require $root.'/team.php'; return true; }
 if (preg_match('#^/player/([a-zA-Z0-9\-]+)/?$#', $path, $m)) { $_GET['slug']=$m[1]; require $root.'/player.php'; return true; }

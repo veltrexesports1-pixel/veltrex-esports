@@ -35,6 +35,7 @@ admin_crud([
         ['name'=>'social_linkedin','label'=>'LinkedIn','type'=>'url','nullable'=>true],
         ['name'=>'social_discord','label'=>'Discord','type'=>'url','nullable'=>true],
         ['name'=>'status','label'=>'Active / inactive','type'=>'select','options'=>['active'=>'Active','inactive'=>'Inactive'],'default'=>'active','required'=>true],
+        ['name'=>'publish_state','label'=>'Publishing','type'=>'select','options'=>['published'=>'Published','draft'=>'Draft','archived'=>'Archived'],'default'=>'published','required'=>true],
         ['name'=>'sort_order','label'=>'Sort order','type'=>'number','default'=>0],
     ],
 ]);

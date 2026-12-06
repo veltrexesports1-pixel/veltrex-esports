@@ -8,8 +8,8 @@ $base = vtx_base_path();
 $game = trim((string) ($_GET['game'] ?? ''));
 
 try {
-    $games = VeltrexDatabase::fetchAll("SELECT DISTINCT game FROM teams WHERE is_active = 1 ORDER BY game");
-    $where = "is_active = 1";
+    $games = VeltrexDatabase::fetchAll("SELECT DISTINCT game FROM teams WHERE is_active = 1 AND publish_state='published' ORDER BY game");
+    $where = "is_active = 1 AND publish_state='published'";
     $params = [];
     if ($game !== '') { $where .= " AND game = ?"; $params[] = $game; }
     $teams = VeltrexDatabase::fetchAll("SELECT * FROM teams WHERE {$where} ORDER BY sort_order, name", $params);
@@ -17,7 +17,7 @@ try {
 
 // roster counts
 foreach ($teams as &$t) {
-    try { $t['roster'] = VeltrexDatabase::count("SELECT COUNT(*) FROM players WHERE team_id = ? AND status='active'", [$t['id']]); }
+    try { $t['roster'] = VeltrexDatabase::count("SELECT COUNT(*) FROM players WHERE team_id = ? AND status='active' AND publish_state='published'", [$t['id']]); }
     catch (Throwable $e) { $t['roster'] = 0; }
 }
 unset($t);
