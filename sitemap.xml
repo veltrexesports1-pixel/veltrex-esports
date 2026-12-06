@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>http://127.0.0.1:8000/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>http://127.0.0.1:8000/about.php</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>http://127.0.0.1:8000/teams.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/players.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/creators.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/staff.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/achievements.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/tournaments.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/news.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/partners.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/gallery.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/recruitment.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/contact.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/privacy.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/terms.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/store/index.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/creators.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/recruitment.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/store/cart.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/store/track.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/team.php?slug=veltrex-free-fire</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/team.php?slug=veltrex-valorant</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/team.php?slug=veltrex-fc-26</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/team.php?slug=veltrex-pubg-mobile</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/team.php?slug=veltrex-fc-mobile</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/team.php?slug=veltrex-efootball</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/team.php?slug=veltrex-blood-strike</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/store/product.php?slug=veltrex-embroidered-cap-demo</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/store/product.php?slug=veltrex-keychain-demo</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/store/product.php?slug=veltrex-home-jersey-demo</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/store/product.php?slug=veltrex-logo-tshirt-demo</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>http://127.0.0.1:8000/store/product.php?slug=veltrex-pullover-hoodie-demo</loc><lastmod>2026-12-06T17:27:53+00:00</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+</urlset>

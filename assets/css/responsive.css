@@ -1,0 +1,76 @@
+/* =====================================================================
+   VELTREX ESPORTS — responsive: desktop / laptop / tablet / mobile
+   ===================================================================== */
+
+@media (max-width: 1100px) {
+    .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+    .footer-grid .footer-brand { grid-column: 1 / -1; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+@media (max-width: 900px) {
+    .nav-toggle { display: inline-flex; }
+    .header-cta { display: none; }
+    .lang-switch { display: none; }
+
+    .main-nav {
+        position: fixed; inset: 74px 0 auto 0; z-index: 99;
+        flex-direction: column; justify-content: flex-start;
+        background: rgba(8,8,13,.98); backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--vtx-border);
+        padding: 14px 20px 24px; gap: 4px;
+        transform: translateY(-14px); opacity: 0; visibility: hidden;
+        transition: opacity .25s ease, transform .25s ease, visibility .25s;
+        max-height: calc(100vh - 74px); overflow-y: auto;
+    }
+    .main-nav.open { opacity: 1; visibility: visible; transform: none; }
+    .nav-list { flex-direction: column; align-items: stretch; width: 100%; gap: 2px; }
+    .nav-link { padding: 13px 14px; font-size: 16px; width: 100%; justify-content: space-between; }
+    /* dropdowns become inline accordions on mobile */
+    .dropdown {
+        position: static; transform: none; opacity: 1; visibility: visible; display: none;
+        box-shadow: none; border: none; background: transparent; padding: 0 0 6px 14px; min-width: 0;
+    }
+    .nav-item.open .dropdown { display: block; }
+    .nav-item.has-dropdown:hover .dropdown { display: none; }
+    .nav-item.open.has-dropdown .dropdown { display: block; }
+    .nav-item.has-dropdown:hover .dropdown, .nav-item.has-dropdown:focus-within .dropdown { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+    .section { padding: 64px 0; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 26px; }
+    .hero { padding-top: 100px; min-height: auto; }
+    .recruit-banner { padding: 30px; }
+    .discord-panel { padding: 32px 22px; }
+    .card { padding: 20px; }
+}
+
+@media (max-width: 560px) {
+    .container { padding-inline: 16px; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-ctas { flex-direction: column; align-items: stretch; }
+    .hero-ctas .btn { width: 100%; }
+    .brand-sub { display: none; }
+    .brand-name { font-size: 17px; }
+    .header-inner { min-height: 66px; }
+    table.data { font-size: 13px; }
+    .btn { padding: 12px 20px; }
+    /* mobile nav start offset adjust for shorter header */
+    .main-nav { inset: 66px 0 auto 0; max-height: calc(100vh - 66px); }
+}
+
+/* Safe area for notched phones */
+@supports (padding: max(0px)) {
+    body { padding-bottom: env(safe-area-inset-bottom); }
+    .site-header { padding-top: env(safe-area-inset-top); }
+}
+
+/* Larger touch targets on touch devices */
+@media (pointer: coarse) {
+    .btn { min-height: 46px; }
+    input, select, textarea { min-height: 46px; }
+    .nav-link { min-height: 46px; }
+}

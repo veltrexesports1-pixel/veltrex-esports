@@ -1,0 +1,24 @@
+<?php
+/**
+ * VELTREX — local secure configuration template.
+ * Copy to `config.local.php` (same directory). This file is NOT web-accessible
+ * (.htaccess blocks it; keep it outside the public web root where possible).
+ * Values here override environment variables. NEVER commit real secrets.
+ */
+declare(strict_types=1);
+
+return [
+    'db' => [
+        'host' => '127.0.0.1',
+        'port' => 3306,
+        'name' => 'veltrex_esports',
+        'user' => 'veltrex_user',
+        'pass' => 'CHANGE_ME',
+    ],
+    'mail' => [
+        'host'     => 'smtp.example.com',
+        'port'     => 587,
+        'username' => 'smtp-user@example.com',
+        'password' => 'CHANGE_ME',
+    ],
+];

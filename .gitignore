@@ -1,0 +1,67 @@
+# =====================================================================
+# VELTREX ESPORTS - never commit secrets, runtime data, or sensitive info
+# =====================================================================
+
+# ---- Secrets / configuration (NO credentials in git) ----
+.env
+.env.*
+!.env.example
+includes/config.local.php
+includes/config.local.*
+!includes/config.local.php.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+*.secret
+
+# ---- Database ----
+*.sql.gz
+*.dump
+*.bak
+backup*.sql
+*backup*.sql
+database/*.local.sql
+
+# ---- Runtime: sessions, logs, cache ----
+storage/sessions/*
+!storage/sessions/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
+storage/cache/*
+!storage/cache/.gitkeep
+*.log
+
+# ---- Uploaded user content (keep directories + hardening, never user files) ----
+uploads/*/*
+!uploads/*/.htaccess
+!uploads/*/index.html
+!uploads/*/.gitkeep
+# ...but application CVs / portfolios / private media are NEVER committed:
+uploads/applications/*
+!uploads/applications/.htaccess
+!uploads/applications/index.html
+!uploads/applications/.gitkeep
+
+# ---- Sensitive data artifacts ----
+*.csv
+!database/*.csv
+customers*.csv
+orders*.csv
+*.sql.backup
+
+# ---- Vendor is bundled for cPanel, but can be regenerated with `composer install` ----
+# vendor/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ---- Misc ----
+node_modules/

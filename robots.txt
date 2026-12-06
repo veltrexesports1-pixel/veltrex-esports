@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# Sensitive areas
+Disallow: /admin/
+Disallow: /actions/
+Disallow: /includes/
+Disallow: /uploads/applications/
+Disallow: /storage/
+Disallow: /vendor/
+Disallow: /database/
+Disallow: /store/success.php
+Disallow: /store/track.php
+
+Sitemap: /sitemap.xml

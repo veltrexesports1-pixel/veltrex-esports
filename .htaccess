@@ -1,0 +1,80 @@
+# =====================================================================
+# VELTREX ESPORTS — Apache hardening + SEO-friendly URLs
+# Works on standard cPanel/Apache shared hosting. PHP files remain at root.
+# =====================================================================
+
+Options -Indexes -MultiViews
+
+# ---- Security headers ----
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always unset X-Powered-By
+    # CSP: allow self + fonts + the site; inline allowed for our own small scripts
+    Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+    # HSTS (enable only once HTTPS is confirmed working; safe default shown)
+    # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ---- Block sensitive files / directories from direct access ----
+    RewriteRule (^|/)\.env - [F,L]
+    RewriteRule (^|/)config\.local\.php$ - [F,L]
+    RewriteRule (^|/)\.git(/|$) - [F,L]
+    RewriteRule ^(storage|includes|database|tools|vendor)/ - [F,L]
+    RewriteRule ^uploads/applications/ - [F,L]
+
+    # ---- Never execute PHP inside upload directories ----
+    RewriteRule ^uploads/.*\.(php|php3|php4|php5|php7|php8|phtml|pht|phar|phps)$ - [F,L]
+
+    # ---- SEO-friendly URLs (pretty) mapped to real scripts; fall back gracefully ----
+    # /teams/{slug} -> team.php ; /players/{slug} ; /creators/{slug} ; /news/{slug}
+    RewriteRule ^team/([a-zA-Z0-9\-]+)/?$ team.php?slug=$1 [L,QSA]
+    RewriteRule ^player/([a-zA-Z0-9\-]+)/?$ player.php?slug=$1 [L,QSA]
+    RewriteRule ^creator/([a-zA-Z0-9\-]+)/?$ creator.php?slug=$1 [L,QSA]
+    RewriteRule ^news-article/([a-zA-Z0-9\-]+)/?$ news-article.php?slug=$1 [L,QSA]
+    RewriteRule ^product/([a-zA-Z0-9\-]+)/?$ store/product.php?slug=$1 [L,QSA]
+
+    # ---- Custom 404 ----
+    ErrorDocument 404 /404.php
+
+    # ---- Force HTTPS when available (safe: only if not already https) ----
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ---- Block executing uploaded scripts (double safety) ----
+<IfModule mod_php.c>
+    <Directory "uploads">
+        php_flag engine off
+    </Directory>
+</IfModule>
+<FilesMatch "\.(php|phtml|phar|php[0-9]|pht|phps)$">
+    # uploads are protected separately; this file only affects app dirs
+</FilesMatch>
+
+# ---- Don't serve hidden files ----
+<FilesMatch "(^#.*#|\.(bak|conf|dist|fla|in[ci]|log|orig|sw[op])|~)$">
+    Require all denied
+</FilesMatch>
+
+# ---- Compression ----
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# ---- Caching for static assets ----
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType text/javascript "access plus 1 week"
+</IfModule>
