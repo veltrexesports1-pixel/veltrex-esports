@@ -10,7 +10,7 @@ require_once dirname(__DIR__, 2) . '/includes/auth.php';
 $admin  = admin_user();
 $base   = vtx_base_path();
 $adminActive = (string) ($admin_nav ?? '');
-$adminTitle  = (string) ($admin_title ?? 'Dashboard');
+$adminTitle  = (string) ($adminTitle ?? $admin_title ?? 'Dashboard');
 
 // Navigation modules (filtered by permission).
 $adminModules = [
