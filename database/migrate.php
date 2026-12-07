@@ -104,6 +104,15 @@ add_index($pdo,'creator_applications','idx_creatorapp_category','category');
 add_column($pdo,'news','scheduled_at','TIMESTAMP NULL DEFAULT NULL');
 add_index($pdo,'news','idx_news_scheduled','scheduled_at');
 
+// ---- order payment + item image extensions (safe additive; no data loss) ----
+add_column($pdo,'orders','payment_status',"ENUM('Unpaid','Paid','Partially Paid','Refunded','Failed') NOT NULL DEFAULT 'Unpaid'");
+add_index($pdo,'orders','idx_order_payment','payment_status');
+add_column($pdo,'order_items','product_image','VARCHAR(500) NULL');
+// backfill payment_status sensible defaults
+$pdo->exec("UPDATE orders SET payment_status='Unpaid' WHERE payment_status IS NULL OR payment_status=''");
+// backfill order_items.product_image from current product images where possible
+$pdo->exec("UPDATE order_items oi SET product_image = (SELECT pi.image FROM product_images pi WHERE pi.product_id = oi.product_id ORDER BY pi.kind='front' DESC, pi.sort_order, pi.id LIMIT 1) WHERE oi.product_image IS NULL AND oi.product_id IS NOT NULL");
+
 // ---- activity_logs ----
 $pdo->exec("CREATE TABLE IF NOT EXISTS activity_logs (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

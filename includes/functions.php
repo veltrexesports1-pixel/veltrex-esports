@@ -425,3 +425,16 @@ function upload_url(?string $relativePath): string
     }
     return vtx_base_path() . '/' . $relativePath;
 }
+
+/** Resolve display image URL for an order line: snapshot, then current product image, then logo. */
+function order_item_image_url(array $item): string
+{
+    if (!empty($item['product_image'])) { return upload_url((string) $item['product_image']); }
+    if (!empty($item['product_id'])) {
+        try {
+            $img = VeltrexDatabase::scalar("SELECT image FROM product_images WHERE product_id = ? ORDER BY kind='front' DESC, sort_order, id LIMIT 1", [(int) $item['product_id']]);
+            if (is_string($img) && $img !== '') { return upload_url($img); }
+        } catch (Throwable $e) { /* ignore */ }
+    }
+    return logo_url(128);
+}

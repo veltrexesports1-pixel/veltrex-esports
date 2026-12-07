@@ -74,8 +74,12 @@ foreach ($lines as $l) {
     $unit = (float)$p['price'];
     if ($p['discount_price'] !== null && (float)$p['discount_price'] > 0 && (float)$p['discount_price'] < $unit) { $unit = (float)$p['discount_price']; }
 
+    $productImage = null;
+    try { $productImage = VeltrexDatabase::scalar("SELECT image FROM product_images WHERE product_id = ? ORDER BY kind='front' DESC, sort_order, id LIMIT 1", [(int)$p['id']]); } catch (Throwable $e) {}
+
     $items[] = [
         'product_id' => (int)$p['id'], 'product_name' => $p['name'], 'product_sku' => $p['sku'],
+        'product_image' => is_string($productImage) ? $productImage : null,
         'size' => $l['size'], 'color' => $l['color'], 'quantity' => (int)$l['quantity'],
         'unit_price' => $unit, 'total_price' => $unit * (int)$l['quantity'],
     ];
@@ -115,9 +119,9 @@ try {
 
     foreach ($items as $it) {
         VeltrexDatabase::insert(
-            'INSERT INTO order_items (order_id, product_id, product_name, product_sku, size, color, quantity, unit_price, total_price, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
-            [$orderId, $it['product_id'], $it['product_name'], $it['product_sku'], $it['size'] ?: null, $it['color'] ?: null, $it['quantity'], $it['unit_price'], $it['total_price']]);
+            'INSERT INTO order_items (order_id, product_id, product_name, product_sku, product_image, size, color, quantity, unit_price, total_price, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+            [$orderId, $it['product_id'], $it['product_name'], $it['product_sku'], $it['product_image'] ?? null, $it['size'] ?: null, $it['color'] ?: null, $it['quantity'], $it['unit_price'], $it['total_price']]);
 
         // decrement product stock
         VeltrexDatabase::query('UPDATE products SET stock_quantity = GREATEST(0, stock_quantity - ?) WHERE id = ?', [$it['quantity'], $it['product_id']]);

@@ -523,6 +523,7 @@ CREATE TABLE IF NOT EXISTS orders (
     postal_code    VARCHAR(30) NULL,
     country        VARCHAR(100) NULL,
     payment_method ENUM('Cash on Delivery','Bank Transfer') NOT NULL DEFAULT 'Cash on Delivery',
+    payment_status ENUM('Unpaid','Paid','Partially Paid','Refunded','Failed') NOT NULL DEFAULT 'Unpaid',
     status         ENUM('Pending','Confirmed','Processing','Shipped','Delivered','Cancelled') NOT NULL DEFAULT 'Pending',
     subtotal       DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     shipping       DECIMAL(12,2) NOT NULL DEFAULT 0.00,
@@ -536,6 +537,7 @@ CREATE TABLE IF NOT EXISTS orders (
     updated_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_order_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL,
     KEY idx_order_status (status, created_at),
+    KEY idx_order_payment (payment_status),
     KEY idx_order_email (email),
     KEY idx_order_customer (customer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -546,6 +548,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     product_id   INT UNSIGNED NULL,
     product_name VARCHAR(200) NOT NULL,
     product_sku  VARCHAR(100) NULL,
+    product_image VARCHAR(500) NULL,
     size         VARCHAR(40) NULL,
     color        VARCHAR(60) NULL,
     quantity     INT UNSIGNED NOT NULL DEFAULT 1,
