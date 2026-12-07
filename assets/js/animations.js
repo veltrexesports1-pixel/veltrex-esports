@@ -15,8 +15,8 @@
     var colors = ['139,53,255', '180,92,255', '40,123,255'];
 
     function resize() {
-        W = canvas.clientWidth = window.innerWidth;
-        H = canvas.clientHeight = window.innerHeight;
+        W = window.innerWidth;
+        H = window.innerHeight;
         canvas.width = Math.floor(W * DPR);
         canvas.height = Math.floor(H * DPR);
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
