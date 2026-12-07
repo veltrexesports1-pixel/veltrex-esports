@@ -130,11 +130,11 @@ require __DIR__.'/includes/header.php';
         <?php if(!$items): ?><tr><td colspan="6" class="muted">No items.</td></tr><?php endif; ?>
         <?php foreach($items as $it): ?><tr>
             <td><img class="thumb" src="<?= e(order_item_image_url($it)) ?>" alt="" loading="lazy" width="40" height="40"></td>
-            <td><?= e($it['product_name']) ?><?= !empty($it['product_sku'])?'<div class="muted" style="font-size:11px">SKU '.e($it['product_sku']).'</div>':'' ?></td>
+            <td><?= e($it['product_name'] ?? '') ?><?= !empty($it['product_sku'])?'<div class="muted" style="font-size:11px">SKU '.e($it['product_sku']).'</div>':'' ?></td>
             <td class="muted"><?= e($it['size'] ?? '') ?><?= (($it['size']??'')&&($it['color']??''))?' · ':'' ?><?= e($it['color'] ?? '') ?></td>
-            <td><?= (int)$it['quantity'] ?></td>
-            <td><?= e(format_money((float)$it['unit_price'],$currency)) ?></td>
-            <td><?= e(format_money((float)$it['total_price'],$currency)) ?></td>
+            <td><?= (int)($it['quantity'] ?? 0) ?></td>
+            <td><?= e(format_money((float)($it['unit_price'] ?? 0),$currency)) ?></td>
+            <td><?= e(format_money((float)($it['total_price'] ?? 0),$currency)) ?></td>
         </tr><?php endforeach; ?></tbody></table></div>
         <div class="summary-row"><span>Subtotal</span><span><?= e(format_money((float)$view['subtotal'],$currency)) ?></span></div>
         <div class="summary-row"><span>Shipping</span><span><?= e(format_money((float)$view['shipping'],$currency)) ?></span></div>

@@ -63,10 +63,10 @@ foreach ($adminModules as $m) {
             <span class="brand-text"><span class="brand-name">VELTREX</span><span class="brand-sub">ADMIN</span></span>
         </a>
         <nav class="admin-nav">
-            <?php foreach ($groups as $groupName => $items): ?>
+            <?php foreach ($groups as $groupName => $navItems): ?>
             <div class="admin-nav-group">
                 <h5><?= e($groupName) ?></h5>
-                <?php foreach ($items as $m): ?>
+                <?php foreach ($navItems as $m): ?>
                 <a href="<?= e($base . $m['url']) ?>" class="<?= $adminActive === $m['key'] ? 'active' : '' ?>">
                     <span class="ico" aria-hidden="true"><?= $m['ico'] ?></span><?= e($m['label']) ?>
                 </a>
