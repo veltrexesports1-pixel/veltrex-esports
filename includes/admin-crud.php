@@ -15,6 +15,7 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/uploads.php';
 require_once __DIR__ . '/notifications.php';
+require_once __DIR__ . '/admin-crud-view.php';
 
 /**
  * Render + handle a full CRUD admin page.
@@ -119,6 +120,20 @@ function admin_crud(array $cfg): void
         }
         clear_old();
         redirect($self);
+    }
+
+    // --------------------------------------------------------------
+    // VIEW (read-only complete record)
+    // --------------------------------------------------------------
+    if ($action === 'view') {
+        admin_require($perm . '.view');
+        $id = (int) ($_GET['id'] ?? 0);
+        try {
+            $row = VeltrexDatabase::fetch("SELECT * FROM `{$safeTable}` WHERE `{$safePk}` = ? LIMIT 1", [$id]) ?? [];
+        } catch (Throwable $e) { $row = []; }
+        if (!$row) { flash('error', 'Record not found.'); redirect($self); }
+        admin_crud_render_view($cfg, $row, $self, $fields);
+        return;
     }
 
     // --------------------------------------------------------------
@@ -260,9 +275,10 @@ function admin_crud(array $cfg): void
         }
         $rid = (int) $row[$safePk];
         echo '<td><div class="actions">';
+        if (admin_can($perm . '.view')) { echo '<a href="' . e($self . '?action=view&id=' . $rid) . '">View</a>'; }
         if (isset($cfg['view_url']) && is_callable($cfg['view_url'])) {
             $vu = $cfg['view_url']($row);
-            if ($vu) { echo '<a href="' . e($vu) . '" target="_blank" rel="noopener">View</a>'; }
+            if ($vu) { echo '<a href="' . e($vu) . '" target="_blank" rel="noopener" title="Open public page">Public</a>'; }
         }
         if (admin_can($perm . '.update')) { echo '<a href="' . e($self . '?action=edit&id=' . $rid) . '">Edit</a>'; }
         if (admin_can($perm . '.delete')) {

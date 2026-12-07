@@ -86,6 +86,32 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 $mode=($_GET['action'] ?? 'list');
 $edit=null;$images=[];$sizes=[];$colors=[];
 if($mode==='edit'){$eid=(int)($_GET['id'] ?? 0);try{$edit=VeltrexDatabase::fetch('SELECT * FROM products WHERE id=?',[$eid]);if($edit){$images=VeltrexDatabase::fetchAll('SELECT * FROM product_images WHERE product_id=? ORDER BY kind,sort_order',[$eid]);$sizes=VeltrexDatabase::fetchAll('SELECT * FROM product_sizes WHERE product_id=? ORDER BY sort_order',[$eid]);$colors=VeltrexDatabase::fetchAll('SELECT * FROM product_colors WHERE product_id=?',[$eid]);}}catch(Throwable $e){}}
+// ---- Individual product detail ----
+if($mode==='view'){
+    $vid=(int)($_GET['id'] ?? 0);
+    try{$p=VeltrexDatabase::fetch("SELECT p.*,c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.id=?",[$vid]);}catch(Throwable $e){$p=null;}
+    if(!$p){flash('error','Product not found.');redirect($base.'/admin/products.php');}
+    try{$pImages=VeltrexDatabase::fetchAll('SELECT * FROM product_images WHERE product_id=? ORDER BY kind,sort_order',[$vid]);}catch(Throwable $e){$pImages=[];}
+    try{$pSizes=VeltrexDatabase::fetchAll('SELECT * FROM product_sizes WHERE product_id=? ORDER BY sort_order',[$vid]);}catch(Throwable $e){$pSizes=[];}
+    try{$pColors=VeltrexDatabase::fetchAll('SELECT * FROM product_colors WHERE product_id=? ORDER BY sort_order',[$vid]);}catch(Throwable $e){$pColors=[];}
+    try{$pInv=VeltrexDatabase::fetchAll('SELECT * FROM inventory WHERE product_id=?',[$vid]);}catch(Throwable $e){$pInv=[];}
+    $adminTitle='Product detail';$admin_nav='products';require __DIR__.'/includes/header.php';?>
+    <div class="panel"><div class="panel-head"><h3 class="mt-0"><?= e($p['name']) ?></h3><div class="actions"><a class="btn btn-primary btn-sm" href="<?= e($base) ?>/admin/products.php?action=edit&id=<?= (int)$p['id'] ?>">Edit</a><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/products.php">← Back</a></div></div>
+    <div class="grid grid-2"><div>
+        <p class="muted" style="font-size:13.5px">ID <?= (int)$p['id'] ?> · SKU <?= e($p['sku'] ?? '') ?><br>Category: <?= e($p['category_name'] ?? '—') ?><br>Status: <span class="status"><?= e($p['status']) ?></span><br>Featured: <?= $p['is_featured']?'Yes':'No' ?></p>
+        <p style="font-size:14px"><?= nl2br(e($p['description'] ?? '')) ?></p>
+    </div><div>
+        <div class="summary-row"><span>Price</span><span><?= e(format_money((float)$p['price'],$p['currency'])) ?></span></div>
+        <?php if($p['discount_price']): ?><div class="summary-row"><span>Discount</span><span><?= e(format_money((float)$p['discount_price'],$p['currency'])) ?></span></div><?php endif; ?>
+        <div class="summary-row total"><span>Stock</span><span><?= (int)$p['stock_quantity'] ?></span></div>
+    </div></div>
+    <h4 class="mt-4">Images</h4><div class="flex flex-wrap gap-2"><?php if(!$pImages): ?><p class="muted">No images.</p><?php endif; ?><?php foreach($pImages as $im): ?><div style="text-align:center"><img class="thumb" style="width:90px;height:90px" src="<?= e(upload_url($im['image'])) ?>" alt=""><div class="muted" style="font-size:11px"><?= e($im['kind']) ?></div></div><?php endforeach; ?></div>
+    <h4 class="mt-4">Sizes</h4><?php if(!$pSizes): ?><p class="muted">No sizes.</p><?php else: ?><div class="table-wrap"><table class="data"><thead><tr><th>Size</th><th>Stock</th></tr></thead><tbody><?php foreach($pSizes as $sz): ?><tr><td><?= e($sz['size']) ?></td><td><?= (int)$sz['stock'] ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+    <h4 class="mt-4">Colors</h4><?php if(!$pColors): ?><p class="muted">No colors.</p><?php else: ?><div class="flex gap-2 flex-wrap"><?php foreach($pColors as $cl): ?><span class="badge"><span class="color-swatch" style="background:<?= e($cl['color_code'] ?: '#888') ?>"></span> <?= e($cl['color']) ?> (<?= (int)$cl['stock'] ?>)</span><?php endforeach; ?></div><?php endif; ?>
+    <h4 class="mt-4">Inventory ledger</h4><?php if(!$pInv): ?><p class="muted">No ledger entries.</p><?php else: ?><div class="table-wrap"><table class="data"><thead><tr><th>Size</th><th>Color</th><th>Qty</th></tr></thead><tbody><?php foreach($pInv as $iv): ?><tr><td><?= e($iv['size'] ?? '') ?></td><td><?= e($iv['color'] ?? '') ?></td><td><?= (int)$iv['quantity'] ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+    </div>
+    <?php require __DIR__.'/includes/footer.php';return; }
+
 if($mode==='create'||$mode==='edit'){$adminTitle=$mode==='edit'?'Edit product':'Add product';$admin_nav='products';require __DIR__.'/includes/header.php';?>
 <div class="panel"><div class="panel-head"><h3 class="mt-0"><?= e($adminTitle) ?></h3><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/products.php">← Back</a></div>
 <form method="post" enctype="multipart/form-data" class="admin-form"><?= csrf_field() ?><input type="hidden" name="_action" value="save"><input type="hidden" name="id" value="<?= (int)($edit['id'] ?? 0) ?>">
@@ -133,6 +159,6 @@ $adminTitle='Store Products';$admin_nav='products';require __DIR__.'/includes/he
 <div class="table-wrap"><table class="data"><thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>
 <?php if(!$products): ?><tr><td colspan="7"><div class="empty-state">No products.</div></td></tr><?php endif; ?>
 <?php foreach($products as $p): ?><tr><td><?= $p['image']?'<img class="thumb" src="'.e(upload_url($p['image'])).'" alt="">':'' ?></td><td><?= e($p['name']) ?><div class="muted" style="font-size:11.5px"><?= e($p['sku'] ?? '') ?></div></td><td><?= e($p['category_name'] ?? '') ?></td><td><?= e(format_money((float)$p['price'],$p['currency'])) ?><?= $p['discount_price']?'<div class="muted" style="font-size:11.5px">'.e(format_money((float)$p['discount_price'],$p['currency'])).'</div>':'' ?></td><td><?= (int)$p['stock_quantity'] ?></td><td><span class="status status-<?= e(str_replace('_','-',$p['status'])) ?>"><?= e($p['status']) ?></span><?= $p['is_featured']?' <span class="badge badge-blue">★</span>':'' ?></td>
-<td><div class="actions"><a class="btn-xs" href="<?= e($base) ?>/store/product.php?slug=<?= e(urlencode($p['slug'])) ?>" target="_blank">View</a><a class="btn-xs" href="<?= e($base) ?>/admin/products.php?action=edit&id=<?= (int)$p['id'] ?>">Edit</a><form method="post" style="display:inline"><?= csrf_field() ?><input type="hidden" name="_action" value="delete"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="btn-xs" data-confirm="Delete product permanently?">Delete</button></form></div></td></tr><?php endforeach; ?>
+<td><div class="actions"><a class="btn-xs" href="<?= e($base) ?>/admin/products.php?action=view&id=<?= (int)$p['id'] ?>">View</a><a class="btn-xs" href="<?= e($base) ?>/store/product.php?slug=<?= e(urlencode($p['slug'])) ?>" target="_blank">Public</a><a class="btn-xs" href="<?= e($base) ?>/admin/products.php?action=edit&id=<?= (int)$p['id'] ?>">Edit</a><form method="post" style="display:inline"><?= csrf_field() ?><input type="hidden" name="_action" value="delete"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="btn-xs" data-confirm="Delete product permanently?">Delete</button></form></div></td></tr><?php endforeach; ?>
 </tbody></table></div><?= render_pagination($pg) ?></div>
 <?php require __DIR__.'/includes/footer.php'; ?>
