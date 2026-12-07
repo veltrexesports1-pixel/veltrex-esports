@@ -337,7 +337,13 @@ function admin_crud_collect(array $fields, array $post, array $cfg, int $id): ar
         if ($type === 'number') {
             $raw = $post[$name] ?? '';
             if ($raw === '' || $raw === null) {
-                $data[$name] = null;
+                if (!empty($field['nullable'])) {
+                    $data[$name] = null;
+                } elseif (array_key_exists('default', $field)) {
+                    $data[$name] = $field['default'];
+                } else {
+                    $data[$name] = 0; // NOT NULL numeric columns default to 0
+                }
             } elseif (isset($field['step']) && str_contains((string)$field['step'], '.')) {
                 $data[$name] = (float) $raw;
             } else {
