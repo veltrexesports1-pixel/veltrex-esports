@@ -67,6 +67,38 @@ switch ($action) {
         flash('success', 'Status updated.' . ($notify ? ' Notification email queued.' : ''));
         break;
 
+    case 'update':
+        admin_require('applications.update');
+        // update editable submitted fields (not uploaded documents); never touch id/reference/created_at
+        $fieldsPost = $_POST;
+        if ($type === 'staff') {
+            $set = [];
+            $params = [];
+            $map = [
+                'full_name'=>150,'email'=>190,'phone'=>50,'discord_username'=>100,'country'=>100,
+                'position'=>150,'previous_experience'=>4000,'skills'=>2000,'portfolio_url'=>500,'linkedin_url'=>500,
+                'previous_organizations'=>2000,'availability'=>150,'languages'=>250,'why_join'=>4000,'what_can_you_bring'=>4000,
+                'category'=>80,
+            ];
+            foreach ($map as $col => $max) { $set[] = "`{$col}` = ?"; $params[] = mb_substr(trim((string)($fieldsPost[$col] ?? '')),0,$max); }
+            if (isset($fieldsPost['age']) && $fieldsPost['age'] !== '') { $set[]='`age`=?'; $params[]=(int)$fieldsPost['age']; } else { $set[]='`age`=NULL'; }
+            if (isset($fieldsPost['status'])) { /* status changed separately */ }
+            $params[] = $id;
+            VeltrexDatabase::query("UPDATE `{$table}` SET " . implode(',', $set) . ", updated_at=NOW() WHERE id = ?", $params);
+        } else {
+            $set=[];$params=[];
+            $map=['full_name'=>150,'gaming_name'=>100,'email'=>190,'discord_username'=>100,'country'=>100,'main_game'=>120,'main_platform'=>60,'social_links'=>2000,'content_experience'=>3000,'why_join'=>3000,'category'=>80];
+            foreach ($map as $col=>$max){ $set[]="`{$col}` = ?"; $params[]=mb_substr(trim((string)($fieldsPost[$col] ?? '')),0,$max); }
+            $set[]='`followers`=?';$params[]=max(0,(int)($fieldsPost['followers'] ?? 0));
+            $set[]='`average_views`=?';$params[]=max(0,(int)($fieldsPost['average_views'] ?? 0));
+            if (isset($fieldsPost['age']) && $fieldsPost['age']!==''){$set[]='`age`=?';$params[]=(int)$fieldsPost['age'];}else{$set[]='`age`=NULL';}
+            $params[]=$id;
+            VeltrexDatabase::query("UPDATE `{$table}` SET ".implode(',',$set).", updated_at=NOW() WHERE id = ?",$params);
+        }
+        admin_audit(admin_id(),'application.update',$table,$id,null);
+        flash('success','Application updated.');
+        break;
+
     case 'add_note':
         $note = trim((string)($_POST['note'] ?? ''));
         if ($note === '') { flash('error','Note cannot be empty.'); break; }

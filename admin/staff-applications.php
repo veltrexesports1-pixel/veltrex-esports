@@ -31,6 +31,34 @@ $pg=paginate($total,$per,$page,$base.'/admin/staff-applications.php'.($qs?'?'.$q
 $view=null;$notes=[];
 if($viewId){try{$view=VeltrexDatabase::fetch("SELECT * FROM staff_applications WHERE id=?",[$viewId]);}catch(Throwable $e){}if($view){$notes=VeltrexDatabase::fetchAll("SELECT n.*,a.name AS admin_name FROM application_notes n LEFT JOIN admins a ON a.id=n.admin_id WHERE application_type='staff' AND application_id=? ORDER BY n.created_at DESC",[$viewId]);}}
 
+// ---- Edit staff application (editable fields; uploaded documents preserved; id/reference preserved) ----
+if(($_GET['action'] ?? '')==='edit'){
+    $editId=(int)($_GET['id'] ?? 0);$edit=null;try{$edit=VeltrexDatabase::fetch("SELECT * FROM staff_applications WHERE id=?",[$editId]);}catch(Throwable $e){}
+    if(!$edit){flash('error','Application not found.');redirect($base.'/admin/staff-applications.php');}
+    $adminTitle='Edit staff application';$admin_nav='staff-apps';require __DIR__.'/includes/header.php';?>
+    <div class="panel"><div class="panel-head"><h3 class="mt-0">Edit application <?= e($edit['reference']) ?></h3><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/staff-applications.php?id=<?= (int)$edit['id'] ?>">← Back</a></div>
+    <form method="post" action="<?= e($base) ?>/actions/update-application.php" class="form-grid"><?= csrf_field() ?>
+        <input type="hidden" name="type" value="staff"><input type="hidden" name="id" value="<?= (int)$edit['id'] ?>"><input type="hidden" name="_action" value="update">
+        <div class="field"><label>Full name</label><input type="text" name="full_name" value="<?= e($edit['full_name']) ?>" required></div>
+        <div class="field"><label>Email</label><input type="email" name="email" value="<?= e($edit['email']) ?>" required></div>
+        <div class="field"><label>Phone</label><input type="text" name="phone" value="<?= e($edit['phone'] ?? '') ?>"></div>
+        <div class="field"><label>Discord</label><input type="text" name="discord_username" value="<?= e($edit['discord_username'] ?? '') ?>"></div>
+        <div class="field"><label>Age</label><input type="number" name="age" value="<?= e((string)($edit['age'] ?? '')) ?>"></div>
+        <div class="field"><label>Country</label><input type="text" name="country" value="<?= e($edit['country'] ?? '') ?>"></div>
+        <div class="field"><label>Position</label><input type="text" name="position" value="<?= e($edit['position'] ?? '') ?>"></div>
+        <div class="field"><label>Category</label><input type="text" name="category" value="<?= e($edit['category'] ?? 'Staff') ?>"></div>
+        <div class="field"><label>Availability</label><input type="text" name="availability" value="<?= e($edit['availability'] ?? '') ?>"></div>
+        <div class="field"><label>Languages</label><input type="text" name="languages" value="<?= e($edit['languages'] ?? '') ?>"></div>
+        <div class="field full"><label>Portfolio URL</label><input type="url" name="portfolio_url" value="<?= e($edit['portfolio_url'] ?? '') ?>"></div>
+        <div class="field full"><label>LinkedIn URL</label><input type="url" name="linkedin_url" value="<?= e($edit['linkedin_url'] ?? '') ?>"></div>
+        <div class="field full"><label>Experience</label><textarea name="previous_experience" rows="3"><?= e($edit['previous_experience'] ?? '') ?></textarea></div>
+        <div class="field full"><label>Skills</label><textarea name="skills" rows="2"><?= e($edit['skills'] ?? '') ?></textarea></div>
+        <div class="field full"><label>Previous organizations</label><textarea name="previous_organizations" rows="2"><?= e($edit['previous_organizations'] ?? '') ?></textarea></div>
+        <div class="field full"><label>Why join?</label><textarea name="why_join" rows="3"><?= e($edit['why_join'] ?? '') ?></textarea></div>
+        <div class="field full"><label>What can you bring?</label><textarea name="what_can_you_bring" rows="3"><?= e($edit['what_can_you_bring'] ?? '') ?></textarea></div>
+        <div class="form-actions full"><button class="btn btn-primary btn-sm" type="submit">Save changes</button><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/staff-applications.php?id=<?= (int)$edit['id'] ?>">Cancel</a></div></form></div>
+    <?php require __DIR__.'/includes/footer.php'; return; }
+
 $adminTitle='Staff Applications';$admin_nav='staff-apps';
 require __DIR__.'/includes/header.php';
 $statuses=['new'=>'New Application','reviewing'=>'Under Review','shortlisted'=>'Shortlisted','interview'=>'Interview','accepted'=>'Accepted','rejected'=>'Rejected','archived'=>'Archived'];
@@ -47,7 +75,7 @@ $statuses=['new'=>'New Application','reviewing'=>'Under Review','shortlisted'=>'
     </form>
     <div class="table-wrap"><table class="data"><thead><tr><th>Ref</th><th>Name</th><th>Position</th><th>Email</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>
     <?php if(!$apps): ?><tr><td colspan="7"><div class="empty-state">No applications.</div></td></tr><?php endif; ?>
-    <?php foreach($apps as $a): ?><tr><td><?= e($a['reference']) ?></td><td><?= e($a['full_name']) ?></td><td><?= e($a['position']) ?></td><td class="muted" style="font-size:12.5px"><?= e($a['email']) ?></td><td class="muted" style="font-size:12.5px"><?= e(human_date($a['created_at'],'M j, Y')) ?></td><td><span class="status status-<?= e($a['status']) ?>"><?= e($statuses[$a['status']] ?? $a['status']) ?></span></td><td><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/staff-applications.php?id=<?= (int)$a['id'] ?>">Open</a></td></tr><?php endforeach; ?>
+    <?php foreach($apps as $a): ?><tr><td><?= e($a['reference']) ?></td><td><?= e($a['full_name']) ?></td><td><?= e($a['position']) ?></td><td class="muted" style="font-size:12.5px"><?= e($a['email']) ?></td><td class="muted" style="font-size:12.5px"><?= e(human_date($a['created_at'],'M j, Y')) ?></td><td><span class="status status-<?= e($a['status']) ?>"><?= e($statuses[$a['status']] ?? $a['status']) ?></span></td><td><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/staff-applications.php?id=<?= (int)$a['id'] ?>">View</a> <a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/staff-applications.php?id=<?= (int)$a['id'] ?>">Open</a></td></tr><?php endforeach; ?>
     </tbody></table></div>
     <?= render_pagination($pg) ?>
 </div>
@@ -80,6 +108,13 @@ $statuses=['new'=>'New Application','reviewing'=>'Under Review','shortlisted'=>'
                 <div class="field"><label>Optional message</label><textarea name="email_message" rows="2"></textarea></div>
                 <button class="btn btn-primary btn-sm" type="submit">Update status</button>
             </form>
+            <!-- quick actions: Edit / Approve(Accept) / Reject + Interview -->
+            <div class="flex gap-2 flex-wrap mt-3" style="margin-bottom:14px">
+                <a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/staff-applications.php?action=edit&id=<?= (int)$view['id'] ?>">Edit</a>
+                <form method="post" action="<?= e($base) ?>/actions/update-application.php"><?= csrf_field() ?><input type="hidden" name="type" value="staff"><input type="hidden" name="id" value="<?= (int)$view['id'] ?>"><input type="hidden" name="_action" value="set_status"><input type="hidden" name="status" value="accepted"><input type="hidden" name="send_email" value="1"><button class="btn btn-primary btn-sm" type="submit">Approve</button></form>
+                <form method="post" action="<?= e($base) ?>/actions/update-application.php"><?= csrf_field() ?><input type="hidden" name="type" value="staff"><input type="hidden" name="id" value="<?= (int)$view['id'] ?>"><input type="hidden" name="_action" value="set_status"><input type="hidden" name="status" value="rejected"><input type="hidden" name="send_email" value="1"><button class="btn btn-danger btn-sm" type="submit">Reject</button></form>
+                <form method="post" action="<?= e($base) ?>/actions/update-application.php"><?= csrf_field() ?><input type="hidden" name="type" value="staff"><input type="hidden" name="id" value="<?= (int)$view['id'] ?>"><input type="hidden" name="_action" value="set_status"><input type="hidden" name="status" value="interview"><input type="hidden" name="send_email" value="1"><button class="btn btn-ghost btn-sm" type="submit">Interview</button></form>
+            </div>
             <!-- explicit email actions -->
             <form method="post" action="<?= e($base) ?>/actions/update-application.php" class="card" style="background:var(--vtx-bg-2);margin-bottom:14px"><?= csrf_field() ?>
                 <input type="hidden" name="type" value="staff"><input type="hidden" name="id" value="<?= (int)$view['id'] ?>"><input type="hidden" name="_action" value="send_email">

@@ -35,6 +35,31 @@ $pg=paginate($total,$per,$page,admin_url_q(['status'=>$status,'q'=>$q,'sort'=>$s
 $view=null;$notes=[];
 if($viewId){try{$view=VeltrexDatabase::fetch("SELECT * FROM creator_applications WHERE id=?",[$viewId]);}catch(Throwable $e){}if($view){$notes=app_notes('creator',$viewId);}}
 
+// ---- Edit creator application (editable fields; uploaded files managed separately; id/reference preserved) ----
+if(($_GET['action'] ?? '')==='edit'){
+    $editId=(int)($_GET['id'] ?? 0);$edit=null;try{$edit=VeltrexDatabase::fetch("SELECT * FROM creator_applications WHERE id=?",[$editId]);}catch(Throwable $e){}
+    if(!$edit){flash('error','Application not found.');redirect($base.'/admin/applications.php');}
+    $adminTitle='Edit creator application';$admin_nav='creator-apps';require __DIR__.'/includes/header.php';?>
+    <div class="panel"><div class="panel-head"><h3 class="mt-0">Edit application <?= e($edit['reference']) ?></h3><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/applications.php?id=<?= (int)$edit['id'] ?>">← Back</a></div>
+    <form method="post" action="<?= e($base) ?>/actions/update-application.php" class="form-grid"><?= csrf_field() ?>
+        <input type="hidden" name="type" value="creator"><input type="hidden" name="id" value="<?= (int)$edit['id'] ?>"><input type="hidden" name="_action" value="update">
+        <div class="field"><label>Full name</label><input type="text" name="full_name" value="<?= e($edit['full_name']) ?>" required></div>
+        <div class="field"><label>Gaming name</label><input type="text" name="gaming_name" value="<?= e($edit['gaming_name']) ?>" required></div>
+        <div class="field"><label>Email</label><input type="email" name="email" value="<?= e($edit['email']) ?>" required></div>
+        <div class="field"><label>Discord</label><input type="text" name="discord_username" value="<?= e($edit['discord_username'] ?? '') ?>"></div>
+        <div class="field"><label>Age</label><input type="number" name="age" value="<?= e((string)($edit['age'] ?? '')) ?>"></div>
+        <div class="field"><label>Country</label><input type="text" name="country" value="<?= e($edit['country'] ?? '') ?>"></div>
+        <div class="field"><label>Main game</label><input type="text" name="main_game" value="<?= e($edit['main_game'] ?? '') ?>"></div>
+        <div class="field"><label>Main platform</label><input type="text" name="main_platform" value="<?= e($edit['main_platform'] ?? '') ?>"></div>
+        <div class="field"><label>Category</label><input type="text" name="category" value="<?= e($edit['category'] ?? 'Content Creators') ?>"></div>
+        <div class="field"><label>Followers</label><input type="number" name="followers" value="<?= (int)$edit['followers'] ?>"></div>
+        <div class="field"><label>Average views</label><input type="number" name="average_views" value="<?= (int)$edit['average_views'] ?>"></div>
+        <div class="field full"><label>Social links</label><textarea name="social_links" rows="2"><?= e($edit['social_links'] ?? '') ?></textarea></div>
+        <div class="field full"><label>Content experience</label><textarea name="content_experience" rows="3"><?= e($edit['content_experience'] ?? '') ?></textarea></div>
+        <div class="field full"><label>Why join VeltRex?</label><textarea name="why_join" rows="3"><?= e($edit['why_join'] ?? '') ?></textarea></div>
+        <div class="form-actions full"><button class="btn btn-primary btn-sm" type="submit">Save changes</button><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/applications.php?id=<?= (int)$edit['id'] ?>">Cancel</a></div></form></div>
+    <?php require __DIR__.'/includes/footer.php'; return; }
+
 $adminTitle='Creator Applications';$admin_nav='creator-apps';
 require __DIR__.'/includes/header.php';
 $statuses=['new'=>'New Application','reviewing'=>'Under Review','shortlisted'=>'Shortlisted','accepted'=>'Accepted','rejected'=>'Rejected','more_info'=>'More Info','archived'=>'Archived'];
@@ -50,7 +75,7 @@ $statuses=['new'=>'New Application','reviewing'=>'Under Review','shortlisted'=>'
     <div class="table-wrap"><table class="data"><thead><tr><th>Ref</th><th>Name</th><th>Gaming</th><th>Email</th><th>Platform</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>
     <?php if(!$apps): ?><tr><td colspan="8"><div class="empty-state">No applications.</div></td></tr><?php endif; ?>
     <?php foreach($apps as $a): ?>
-    <tr><td><?= e($a['reference']) ?></td><td><?= e($a['full_name']) ?></td><td><?= e($a['gaming_name']) ?></td><td class="muted" style="font-size:12.5px"><?= e($a['email']) ?></td><td><?= e($a['main_platform'] ?? '') ?></td><td class="muted" style="font-size:12.5px"><?= e(human_date($a['created_at'],'M j, Y')) ?></td><td><span class="status status-<?= e($a['status']) ?>"><?= e($statuses[$a['status']] ?? $a['status']) ?></span></td><td><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/applications.php?id=<?= (int)$a['id'] ?>">Open</a></td></tr>
+    <tr><td><?= e($a['reference']) ?></td><td><?= e($a['full_name']) ?></td><td><?= e($a['gaming_name']) ?></td><td class="muted" style="font-size:12.5px"><?= e($a['email']) ?></td><td><?= e($a['main_platform'] ?? '') ?></td><td class="muted" style="font-size:12.5px"><?= e(human_date($a['created_at'],'M j, Y')) ?></td><td><span class="status status-<?= e($a['status']) ?>"><?= e($statuses[$a['status']] ?? $a['status']) ?></span></td><td><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/applications.php?id=<?= (int)$a['id'] ?>">View</a> <a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/applications.php?id=<?= (int)$a['id'] ?>">Open</a></td></tr>
     <?php endforeach; ?>
     </tbody></table></div>
     <?= render_pagination($pg) ?>
@@ -82,6 +107,12 @@ $statuses=['new'=>'New Application','reviewing'=>'Under Review','shortlisted'=>'
                 <div class="field"><label>Optional message</label><textarea name="email_message" rows="2"></textarea></div>
                 <button class="btn btn-primary btn-sm" type="submit">Update status</button>
             </form>
+            <!-- quick actions: Edit / Approve / Reject -->
+            <div class="flex gap-2 flex-wrap mt-3" style="margin-bottom:14px">
+                <a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/applications.php?action=edit&id=<?= (int)$view['id'] ?>">Edit</a>
+                <form method="post" action="<?= e($base) ?>/actions/update-application.php"><?= csrf_field() ?><input type="hidden" name="type" value="creator"><input type="hidden" name="id" value="<?= (int)$view['id'] ?>"><input type="hidden" name="_action" value="set_status"><input type="hidden" name="status" value="accepted"><input type="hidden" name="send_email" value="1"><button class="btn btn-primary btn-sm" type="submit">Approve</button></form>
+                <form method="post" action="<?= e($base) ?>/actions/update-application.php"><?= csrf_field() ?><input type="hidden" name="type" value="creator"><input type="hidden" name="id" value="<?= (int)$view['id'] ?>"><input type="hidden" name="_action" value="set_status"><input type="hidden" name="status" value="rejected"><input type="hidden" name="send_email" value="1"><button class="btn btn-danger btn-sm" type="submit">Reject</button></form>
+            </div>
             <!-- assign -->
             <form method="post" action="<?= e($base) ?>/actions/update-application.php" class="card" style="background:var(--vtx-bg-2);margin-bottom:14px"><?= csrf_field() ?>
                 <input type="hidden" name="type" value="creator"><input type="hidden" name="id" value="<?= (int)$view['id'] ?>"><input type="hidden" name="_action" value="assign">
