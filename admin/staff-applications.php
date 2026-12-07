@@ -81,7 +81,7 @@ $statuses=['new'=>'New Application','reviewing'=>'Under Review','shortlisted'=>'
 </div>
 
 <?php if($view): ?>
-<div class="panel reveal">
+<div class="panel">
     <div class="panel-head"><h3 class="mt-0"><?= e($view['full_name']) ?> — <?= e($view['reference']) ?></h3><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/staff-applications.php">Close</a></div>
     <div class="grid grid-2">
         <div>

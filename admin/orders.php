@@ -97,7 +97,7 @@ require __DIR__.'/includes/header.php';
 <?php if($view): $currency=$view['currency'];
     $orderEvents=[];try{$orderEvents=VeltrexDatabase::fetchAll("SELECT * FROM admin_audit_log WHERE entity='orders' AND entity_id=? ORDER BY created_at DESC LIMIT 50",[(int)$view['id']]);}catch(Throwable $e){}
     $viewPaymentStatus=(string)($view['payment_status'] ?? 'Unpaid'); ?>
-<div class="panel reveal" id="order-detail">
+<div class="panel" id="order-detail">
     <div class="panel-head">
         <h3 class="mt-0">Order <?= e($view['order_number']) ?> <span class="muted" style="font-size:12px">(#<?= (int)$view['id'] ?>)</span></h3>
         <div class="flex gap-2 items-center"><span class="status status-<?= e(strtolower($view['status'])) ?>"><?= e($view['status']) ?></span><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/orders.php">Close</a></div>

@@ -90,7 +90,7 @@ require __DIR__.'/includes/header.php';
 </div>
 
 <?php if($edit): ?>
-<div class="panel reveal"><div class="panel-head"><h3 class="mt-0">Edit customer</h3><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/customers.php">Close</a></div>
+<div class="panel"><div class="panel-head"><h3 class="mt-0">Edit customer</h3><a class="btn btn-ghost btn-sm" href="<?= e($base) ?>/admin/customers.php">Close</a></div>
 <form method="post" class="form-grid"><?= csrf_field() ?><input type="hidden" name="_action" value="update"><input type="hidden" name="id" value="<?= (int)$edit['id'] ?>">
     <div class="field"><label>Full name</label><input type="text" name="full_name" value="<?= e($edit['full_name']) ?>" required></div>
     <div class="field"><label>Email</label><input type="email" name="email" value="<?= e($edit['email']) ?>" required></div>

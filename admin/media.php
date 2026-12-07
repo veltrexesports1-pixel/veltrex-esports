@@ -83,7 +83,7 @@ $adminTitle='Media Library';$admin_nav='gallery';require __DIR__.'/includes/head
     <?php if(!$files): ?><div class="empty-state">No media files yet.</div><?php endif; ?>
     <div class="grid grid-4 stagger">
     <?php foreach($files as $f): ?>
-        <div class="card reveal" style="padding:12px">
+        <div class="card" style="padding:12px">
             <img src="<?= e($f['url']) ?>" alt="<?= e($f['name']) ?>" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:var(--vtx-bg-3);margin-bottom:8px">
             <div style="font-size:12px;word-break:break-all"><?= e($f['name']) ?></div>
             <div class="muted" style="font-size:11px"><?= e((string)round($f['size']/1024)) ?> KB · <?= e(date('M j, Y',$f['mtime'])) ?></div>

@@ -39,7 +39,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <link rel="stylesheet" href="<?= e(asset('assets/css/style.min.css')) ?>"><link rel="stylesheet" href="<?= e(asset('assets/css/admin.css')) ?>">
 </head><body class="admin-body">
 <div class="admin-login">
-    <div class="card login-card reveal in">
+    <div class="card login-card in">
         <div style="text-align:center;margin-bottom:22px">
             <img src="<?= e(logo_url(128)) ?>" alt="VELTREX" width="64" height="64" style="border-radius:12px;margin:0 auto 12px;border:1px solid var(--vtx-border-soft)">
             <h1 class="mt-0" style="font-size:1.4rem">VELTREX <span class="text-gradient">Admin</span></h1>
